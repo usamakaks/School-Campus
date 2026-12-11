@@ -1,0 +1,62 @@
+interface g0/2
+description UPLINK-TO-CORE2
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 40,99
+switchport nonegotiate
+no shutdown
+
+interface g1/0/4
+description TRUNK-TO-BSW2
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 40,99
+switchport nonegotiate
+no shutdown
+
+interface range g1/0/23-24
+channel-group 1 mode active
+int po1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,12,20,21,30,40,50,60,99,900
+
+
+spanning-tree mode rapid-pvst
+
+spanning-tree vlan 12,21,40,60 priority 4096
+spanning-tree vlan 10,20,30,50,99 priority 8192
+
+
+interface range f0/3-6
+spanning-tree portfast
+spanning-tree bpduguard enable
+
+ip routing
+interface vlan 60
+description PRINTERS
+ip address 10.10.60.3 255.255.255.0
+standby version 2
+standby 60 ip 10.10.60.1
+standby 60 priority 110
+standby 60 preempt
+
+interface vlan 99
+ip address 10.10.99.3 255.255.255.0
+standby version 2
+standby 99 ip 10.10.99.1
+standby 99 preempt
+no shutdown
+
+
+
+line con 0
+logging synchronous
+end
+
+interface vlan 99
+ip address 10.10.99.14 255.255.255.0
+no shutdown
+exit
+ip default-gateway 10.10.99.1
+end

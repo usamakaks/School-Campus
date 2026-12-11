@@ -1,0 +1,83 @@
+interface g1/0/22
+description ROUTED-LINK-TO-EDGE-R
+no switchport
+ip address 10.10.255.6 255.255.255.252
+ip ospf network point-to-point
+no shutdown
+
+interface vlan 900
+description CORE-TRANSIT
+ip address 10.10.254.2 255.255.255.248
+ip ospf network point-to-point
+no shutdown
+exit
+
+router ospf 1
+router-id 3.3.3.3
+passive-interface default
+no passive-interface g1/0/22
+no passive-interface vlan 900
+network 10.10.0.0  0.0.255.255 area 0
+
+
+
+interface g0/0
+description ROUTED-LINK-TO-CORE1
+ip address 10.10.255.1 255.255.255.252
+ip ospf network point-to-point
+no shutdown
+interface g0/1
+description ROUTED-LINK-TO-CORE2
+ip address 10.10.255.5 255.255.255.252
+ip ospf network point-to-point
+no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 198.51.100.1
+router ospf 1
+router-id 1.1.1.1
+network 10.10.255.0 0.0.0.7 area 0
+default-information originate
+
+
+
+
+
+interface g0/0
+ip address 198.51.100.1 255.255.255.252
+no shutdown
+interface loopback0
+description SIMULATED-INTERNET
+ip address 8.8.8.8 255.255.255.255
+
+interface g0/2
+description WAN-TO-ISP
+ip address 198.51.100.2 255.255.255.252
+ip nat outside
+no shutdown
+interface g0/0
+ip nat inside
+interface g0/1
+ip nat inside
+exit
+ip access-list standard NAT-USERS
+permit 10.10.10.0 0.0.0.255
+permit 10.10.12.0 0.0.1.255
+permit 10.10.20.0 0.0.1.255
+permit 10.10.30.0 0.0.0.255
+exit
+ip nat inside source list NAT-USERS interface g0/2 overload
+
+interface vlan 99
+ip helper-address 10.10.50.10
+
+
+
+interface f0/3
+shutdown
+description WLC
+switchport mode trunk
+switchport trunk native vlan 99
+switchport trunk allowed vlan 12,21,99
+switchport nonegotiate
+no shutdown
+

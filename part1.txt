@@ -1,0 +1,72 @@
+no ip domain-lookup
+vtp mode transparent
+vlan 10
+name STUDENT-LAB
+vlan 12
+name STUDENT-WIFI
+vlan 20
+name TEACHERS
+vlan 21 
+name STAFF-WIFI
+vlan 30
+name ADMIN
+vlan 40
+name CCTV
+vlan 50
+name SERVERS
+vlan 60
+name PRINTERS
+vlan 99
+name NET-MGMT
+vlan 998
+name UNUSED
+vlan 999
+name NATIVE
+
+
+interface range fa0/3-5
+description ADMIN
+switchport mode access
+switchport access vlan 99
+switchport nonegotiate
+no shutdown
+
+interface fa0/6
+description CCTV
+switchport mode access
+switchport access vlan 40
+switchport nonegotiate
+no shutdown
+
+interface fa0/5
+description PRINTERS
+switchport mode access
+switchport access vlan 60
+switchport nonegotiate
+no shutdown
+
+interface fa0/6
+description CCTV
+switchport mode access
+switchport access vlan 40
+switchport nonegotiate
+no shutdown
+
+interface fa0/7
+description ADMIN
+switchport mode access
+switchport access vlan 99
+switchport nonegotiate
+no shutdown
+
+interface range fa0/1-2
+description UNUSED
+switchport mode access
+switchport access vlan 998
+shutdown
+
+interface range fa0/7-24
+description UNUSED
+switchport mode access
+switchport access vlan 998
+shutdown
